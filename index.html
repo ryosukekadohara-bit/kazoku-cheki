@@ -299,11 +299,14 @@ window.claude?.use?.('downloads').then(d=>dl=d);
 function showForPress(){$('out').src=cv.toDataURL('image/jpeg',.92);$('saved').hidden=false;$('saved').scrollIntoView({behavior:'smooth'})}
 $('save').onclick=()=>{
   $('veil').className='';redraw(true);
-  if(!dl){
-    cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`cheki-${Date.now()}.jpg`;a.click()},'image/jpeg',.92);
-    return showForPress();
+  const bin=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const file=new File([u],`cheki-${Date.now()}.jpg`,{type:'image/jpeg'});
+  // 共有メニューを出す（「画像を保存」で写真アプリに入る）
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')showForPress()});
+    return;
   }
-  cv.toBlob(b=>dl.save({filename:`cheki-${Date.now()}.jpg`,data:b}).catch(showForPress),'image/jpeg',.92);
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();showForPress();
 };
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script>
