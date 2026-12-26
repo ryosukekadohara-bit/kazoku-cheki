@@ -302,7 +302,7 @@ $('save').onclick=()=>{
   const bin=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
   const file=new File([u],`cheki-${Date.now()}.jpg`,{type:'image/jpeg'});
   // 共有メニューを出す（「画像を保存」で写真アプリに入る）
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
+  if(!/Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
     navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')showForPress()});
     return;
   }
