@@ -1,0 +1,16 @@
+plugins { id "com.android.application" }
+android {
+    namespace "jp.family.cheki"
+    compileSdk 34
+    defaultConfig {
+        applicationId "jp.family.cheki"
+        minSdk 29
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+        versionName "1.0"
+    }
+    sourceSets { main { assets.srcDirs += "$buildDir/web" } }
+}
+// アプリの画面は、リポジトリ直下の index.html をそのまま組み込む
+tasks.register("copyWeb", Copy) { from "$rootDir/../index.html"; into "$buildDir/web" }
+preBuild.dependsOn "copyWeb"
